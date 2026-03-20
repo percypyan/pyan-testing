@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-@testable import PyanTesting
+@testable import PyanMocking
 
 @Suite("UITestsMock")
 struct UITestsMockTests {

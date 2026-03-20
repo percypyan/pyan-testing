@@ -14,6 +14,10 @@ let package = Package(
 	],
 	products: [
 		.library(
+			name: "PyanMocking",
+			targets: ["PyanMocking"]
+		),
+		.library(
 			name: "PyanTesting",
 			targets: ["PyanTesting"]
 		)
@@ -21,6 +25,10 @@ let package = Package(
 	targets: [
 		.target(
 			name: "PyanTesting",
+			dependencies: ["PyanMocking"]
+		),
+		.target(
+			name: "PyanMocking",
 			dependencies: []
 		),
 		.testTarget(

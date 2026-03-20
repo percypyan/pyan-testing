@@ -8,7 +8,8 @@
 
 import Testing
 import Foundation
-@testable import PyanTesting
+import PyanTesting
+@testable import PyanMocking
 
 @Suite("AsyncThrowableMethodResult")
 struct AsyncThrowableMethodResultTests {

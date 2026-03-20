@@ -8,7 +8,7 @@
 
 import Testing
 import Foundation
-@testable import PyanTesting
+@testable import PyanMocking
 
 @Suite("MockConfig")
 struct MockConfigTests {

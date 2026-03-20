@@ -11,8 +11,7 @@ import Foundation
 
 /// A parsed key-value configuration read from the process environment.
 ///
-/// Values are set from the UI test side via ``UITestsMockConfigurationManager`` and read
-/// in the app target with the typed accessors (``bool(for:)``, ``string(for:)``,
+/// Values are set from the UI test side and read in the app target with the typed accessors (``bool(for:)``, ``string(for:)``,
 /// ``double(for:)``, ``int(for:)``, ``date(for:)``).
 ///
 /// Keys support dot-notation scoping so that each method in a mock can have its

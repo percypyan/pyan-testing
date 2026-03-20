@@ -5,9 +5,6 @@
 //  Created by Perceval Archimbaud on 19/03/2026.
 //
 
-#if DEBUG
-#if canImport(Testing)
-
 import Foundation
 import Testing
 import Synchronization
@@ -211,6 +208,3 @@ public func confirmationWithTimeout(
 		}
 	}
 }
-
-#endif
-#endif

@@ -5,9 +5,8 @@
 //  Created by Perceval Archimbaud on 03/12/2025.
 //
 
-#if canImport(XCTest)
-
 import XCTest
+import PyanMocking
 
 /// Builds a mock configuration string and injects it into an `XCUIApplication`'s launch environment.
 ///
@@ -53,5 +52,3 @@ public extension XCUIApplication {
         )
     }
 }
-
-#endif

@@ -32,24 +32,30 @@ struct ConfirmationWithTimeoutTests {
 
     @Test("Async confirmation completes")
     func asyncConfirmationCompletes() async throws {
-        try await confirmationWithTimeout(timeout: .seconds(1)) { confirm in
-            try await Task.sleep(for: .milliseconds(10))
-            confirm()
+		await confirmationWithTimeout(timeout: .seconds(1)) { confirm in
+			_ = await Task(priority: .background) { confirm() }.result
         }
     }
 
+	@Test("Sequence of async confirmation completes")
+	func sequenceOfConfirmationCompletes() async throws {
+		await confirmationWithTimeout(timeout: .seconds(1)) { confirm in
+			_ = await Task(priority: .background) { confirm() }.result
+		}
+		await confirmationWithTimeout(timeout: .seconds(1)) { confirm in
+			_ = await Task(priority: .background) { confirm() }.result
+		}
+		await confirmationWithTimeout(timeout: .seconds(1)) { confirm in
+			_ = await Task(priority: .background) { confirm() }.result
+		}
+	}
+
     @Test("Deferred multiple async confirmations complete")
     func deferredMultipleAsyncConfirmationsComplete() async throws {
-        try await confirmationWithTimeout(expectedCount: 2, timeout: .seconds(1)) { confirm in
-            async let first: Void = {
-                try await Task.sleep(for: .milliseconds(10))
-                confirm()
-            }()
-            async let second: Void = {
-                try await Task.sleep(for: .milliseconds(20))
-                confirm()
-            }()
-            _ = try await (first, second)
+        await confirmationWithTimeout(expectedCount: 3, timeout: .seconds(1)) { confirm in
+			Task(priority: .background) { confirm() }
+			Task(priority: .background) { confirm() }
+			Task(priority: .background) { confirm() }
         }
     }
 
@@ -57,19 +63,17 @@ struct ConfirmationWithTimeoutTests {
 
     @Test("Throwing variant completes on confirmation")
     func throwingVariantCompletes() async throws {
-        let body: @Sendable (@Sendable @escaping () -> Void) async throws -> Void = { confirm in
-            confirm()
-        }
-        try await confirmationWithTimeout(timeout: .seconds(1), body: body)
+		try await confirmationWithTimeout(timeout: .seconds(1)) { confirm throws in
+			confirm()
+		}
     }
 
     @Test("Throwing variant completes with multiple confirmations")
-    func throwingVariantMultipleConfirmations() async {
-        let body: @Sendable (@Sendable @escaping () -> Void) async throws -> Void = { confirm in
-            confirm()
-            confirm()
-        }
-        try! await confirmationWithTimeout(expectedCount: 2, timeout: .seconds(1), body: body)
+    func throwingVariantMultipleConfirmations() async throws {
+		try await confirmationWithTimeout(expectedCount: 2, timeout: .seconds(1)) { confirm throws in
+			confirm()
+			confirm()
+		}
     }
 
     @Test("Throwing variant rethrows error from body")
@@ -87,8 +91,8 @@ struct ConfirmationWithTimeoutTests {
 		struct TestError: Error, Equatable {}
 		await #expect(throws: ConfirmationWithTimeoutError.self) {
 			// We test internal method to get the error instead of the Issue
-			try await _confirmationWithTimeout(timeout: .milliseconds(10)) { _ in
-				try? await Task.sleep(for: .milliseconds(100))
+			try await _confirmationWithTimeout(expectedCount: 1, timeout: .zero) { _ in
+				try? await Task.sleep(for: .seconds(1))
 				throw TestError()
 			}
 		}

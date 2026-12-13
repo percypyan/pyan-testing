@@ -10,7 +10,7 @@ Testing utilities and environment-driven mock configuration.
 - Typed accessors for `Bool`, `String`, `Double`, `Int`, and `Date` values
 - Dot-notation scoping for per-method configuration
 - Simulated latency support on async operations
-- Result builders for async, throwing, and API-call mock results
+- Mock result types for async, throwing, and API-call methods
 
 ### Testing Utilities
 
@@ -51,12 +51,12 @@ dependencies: [
 ### Testing Utilities
 
 ```swift
-@Test func eventIsDelivered() async throws {
-    try await confirmationWithTimeout(timeout: .seconds(1)) { confirm in
+@Test func eventIsDelivered() async {
+    await confirmationWithTimeout(timeout: .seconds(1)) { confirm in
         // The body can return before confirm() is called —
         // confirmationWithTimeout keeps waiting.
         Task {
-            try await Task.sleep(for: .milliseconds(50))
+            try? await Task.sleep(for: .milliseconds(50))
             confirm()
         }
     }

@@ -21,7 +21,7 @@ The mock configuration flows in two steps:
 - Typed accessors for `Bool`, `String`, `Double`, `Int`, and `Date` values
 - Dot-notation scoping for per-method configuration
 - Simulated latency support on async operations
-- Result builders for async, throwing, and API-call mock results
+- Mock results for async, throwing, and API-call methods
 
 ### Basic Example
 
@@ -37,6 +37,12 @@ app.launch()
 final class MockSomeService: SomeService, UITestsMock {
     static let id: MockIdentifier = .someService
 
+    let fetchResult: AsyncThrowableMethodResult<String>
+
+    init(fetchResult: AsyncThrowableMethodResult<String>) {
+        self.fetchResult = fetchResult
+    }
+
     static func fromEnvironment() -> Self {
         let config = environmentConfig()
         let fetchResult = config.asyncThrowableMethod(identifier: "fetch") { c in
@@ -46,6 +52,10 @@ final class MockSomeService: SomeService, UITestsMock {
             return c.string(for: "result") ?? "default"
         }
         return .init(fetchResult: fetchResult)
+    }
+
+    func fetchSomething() async throws -> String {
+        return try await fetchResult.simulate()
     }
 }
 ```

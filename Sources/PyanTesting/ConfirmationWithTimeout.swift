@@ -9,7 +9,7 @@ import Foundation
 import Testing
 import Synchronization
 
-/// Errors that can occur during a ``confirmationWithTimeout(expectedCount:timeout:body:)`` call.
+/// Errors that can occur during a `confirmationWithTimeout` call.
 internal enum ConfirmationWithTimeoutError: LocalizedError {
 	/// The expected number of confirmations was not reached before the timeout elapsed.
 	///
@@ -50,11 +50,11 @@ internal enum ConfirmationWithTimeoutError: LocalizedError {
 /// expires, a test issue is recorded automatically.
 ///
 /// ```swift
-/// try await confirmationWithTimeout(timeout: .seconds(1)) { confirm in
+/// await confirmationWithTimeout(timeout: .seconds(1)) { confirm in
 ///     // The body can return before `confirm` is called.
 ///     // confirmationWithTimeout will keep waiting.
 ///     Task {
-///         try await Task.sleep(for: .milliseconds(100))
+///         try? await Task.sleep(for: .milliseconds(100))
 ///         confirm()
 ///     }
 /// }
@@ -68,8 +68,11 @@ internal enum ConfirmationWithTimeoutError: LocalizedError {
 ///   - body: A closure that receives a `confirm` callback. Call `confirm()` each
 ///     time the expected event occurs. The body may return before all confirmations
 ///     are received. The closure may throw.
+///   - sourceLocation: The source location a timeout issue is attributed to.
+///     Defaults to the call site.
 ///
-/// - Throws: Rethrows any error thrown by `body`.
+/// - Throws: An error thrown by `body` before all confirmations are received and
+///   before the timeout elapses.
 public func confirmationWithTimeout(
 	expectedCount: Int = 1,
 	timeout: Duration = .milliseconds(10),
@@ -87,7 +90,7 @@ public func confirmationWithTimeout(
 	}
 }
 
-/// Non-throwing variant of ``confirmationWithTimeout(expectedCount:timeout:body:)``.
+/// Non-throwing variant of ``confirmationWithTimeout(expectedCount:timeout:body:sourceLocation:)-89i82``.
 public func confirmationWithTimeout(
 	expectedCount: Int = 1,
 	timeout: Duration = .milliseconds(10),

@@ -28,7 +28,7 @@ Each case automatically maps to an environment variable named `MOCK_<RAWVALUE>_C
 ## Create a Mock Service
 
 Conform your mock to ``UITestsMock`` and implement ``UITestsMock/fromEnvironment()``.
-Use the ``MockConfig`` accessors to read typed values and the result builders to produce
+Use the ``MockConfig`` accessors to read typed values and its mock result methods to produce
 pre-configured return values.
 
 ```swift
@@ -60,11 +60,11 @@ final class MockSomeService: SomeService, UITestsMock {
 #endif
 ```
 
-### Choosing a Result Builder
+### Choosing a Mock Result
 
-``MockConfig`` provides several result builders depending on the method signature you need to mock:
+``MockConfig`` provides several methods to build mock results, depending on the method signature you need to mock:
 
-| Builder | Use when the method is... |
+| Method | Use when the method is... |
 |---|---|
 | `asyncThrowableMethod` | `async throws` |
 | `asyncMethod` | `async` (non-throwing) |
@@ -72,7 +72,7 @@ final class MockSomeService: SomeService, UITestsMock {
 | `apiCall` | `async throws` returning API response data |
 | `scoped` | you just need a scoped config without a result wrapper |
 
-All async builders support a `duration` key to simulate latency. By default, all durations are set to 0 seconds, to
+All async variants support a `duration` key to simulate latency. By default, all durations are set to 0 seconds, to
 ensure that tests run swiftly.
 
 ## Configure from UI Tests
@@ -98,7 +98,7 @@ func testSomeScreen() {
 
 Keys use dot-notation to scope values to a specific method. For example,
 `"fetch.duration"` sets the `duration` key inside the `fetch` scope.
-The ``MockConfig`` result builders handle scoping automatically when you pass
+The ``MockConfig`` methods handle scoping automatically when you pass
 the `identifier` parameter.
 
 A `duration` key set at the root level is used as fallback when no scoped duration is found.

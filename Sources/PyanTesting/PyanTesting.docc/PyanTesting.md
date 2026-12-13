@@ -9,7 +9,7 @@ PyanTesting provides two complementary sets of tools:
 1. **UI test configuration** — ``UITestsMockConfigurationManager`` lets you set mock configuration
    values on an `XCUIApplication`'s launch environment before launching the app. The mock services
    themselves live in the `PyanMocking` library.
-2. **General-purpose testing utilities** — helpers such as ``confirmationWithTimeout(expectedCount:timeout:body:)-1lvs3``
+2. **General-purpose testing utilities** — helpers such as ``confirmationWithTimeout(expectedCount:timeout:body:sourceLocation:)-89i82``
    that extend what the Swift Testing framework offers out of the box.
 
 ### UI Test Configuration
@@ -38,16 +38,16 @@ Swift Testing's `confirmation()` returns as soon as its body closure returns, so
 confirmation must happen *before* the body finishes. If the event is delivered asynchronously
 (e.g. from a `Task`, a delegate callback, or a publisher), there is no way to wait for it.
 
-``confirmationWithTimeout(expectedCount:timeout:body:)-1lvs3`` solves this by continuing to wait
+``confirmationWithTimeout(expectedCount:timeout:body:sourceLocation:)-89i82`` solves this by continuing to wait
 after the body returns, until either all expected confirmations are received or the timeout
 elapses. If the timeout is reached first, a test issue is recorded automatically.
 
 ```swift
-try await confirmationWithTimeout(timeout: .seconds(1)) { confirm in
+await confirmationWithTimeout(timeout: .seconds(1)) { confirm in
     // The body can return before `confirm` is called —
     // confirmationWithTimeout keeps waiting.
     Task {
-        try await Task.sleep(for: .milliseconds(100))
+        try? await Task.sleep(for: .milliseconds(100))
         confirm()
     }
 }
@@ -61,8 +61,8 @@ try await confirmationWithTimeout(timeout: .seconds(1)) { confirm in
 
 ### Testing Utilities
 
-- ``confirmationWithTimeout(expectedCount:timeout:body:)-1lvs3``
-- ``confirmationWithTimeout(expectedCount:timeout:body:)-2o30i``
+- ``confirmationWithTimeout(expectedCount:timeout:body:sourceLocation:)-89i82``
+- ``confirmationWithTimeout(expectedCount:timeout:body:sourceLocation:)-96rx8``
 
 ### Configuring from UI Tests
 

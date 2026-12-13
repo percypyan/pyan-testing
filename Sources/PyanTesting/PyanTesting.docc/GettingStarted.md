@@ -6,7 +6,7 @@ How to use UI test configuration helpers and testing utilities with PyanTesting.
 
 PyanTesting provides ``UITestsMockConfigurationManager`` for setting up mock configuration
 from UI tests, and general-purpose testing utilities like
-``confirmationWithTimeout(expectedCount:timeout:body:)-1lvs3``.
+``confirmationWithTimeout(expectedCount:timeout:body:sourceLocation:)-89i82``.
 
 > Tip: For defining mock services and reading configuration values in your app target,
 > see the `PyanMocking` library.
@@ -45,7 +45,7 @@ Swift Testing's `confirmation()` returns as soon as its body closure returns. Th
 confirmation must happen *before* the body finishes — spawning a `Task` inside the body and
 returning won't work, because `confirmation` completes immediately when the body exits.
 
-``confirmationWithTimeout(expectedCount:timeout:body:)-1lvs3`` removes this limitation. It continues
+``confirmationWithTimeout(expectedCount:timeout:body:sourceLocation:)-89i82`` removes this limitation. It continues
 waiting after the body returns until either all expected confirmations are received or the
 timeout elapses. This makes it safe to set up asynchronous observers in the body, return
 immediately, and let confirmations arrive later — from a `Task`, a delegate callback, a
@@ -55,12 +55,12 @@ If the expected confirmations aren't received before the timeout, the test fails
 diagnostic instead of hanging.
 
 ```swift
-@Test func publisherEmitsValue() async throws {
-    try await confirmationWithTimeout(timeout: .seconds(1)) { confirm in
+@Test func publisherEmitsValue() async {
+    await confirmationWithTimeout(timeout: .seconds(1)) { confirm in
         // The body returns right away, but confirmationWithTimeout
         // keeps waiting until confirm() is called or the timeout hits.
         Task {
-            try await Task.sleep(for: .milliseconds(50))
+            try? await Task.sleep(for: .milliseconds(50))
             confirm()
         }
     }
@@ -78,5 +78,4 @@ You can also expect multiple confirmations:
 }
 ```
 
-A non-throwing overload is available when the body cannot throw, so you can use `await` instead
-of `try await`.
+When the body throws, the throwing overload is used instead: call it with `try await`.

@@ -15,9 +15,11 @@ Testing utilities and environment-driven mock configuration.
 ### Testing Utilities
 
 - `confirmationWithTimeout` — like Swift Testing's `confirmation()`, but keeps waiting after
-  the body returns until all expected confirmations are received or a timeout elapses. Unlike
-  `confirmation()`, which completes as soon as the body exits, this allows confirmations to
-  arrive asynchronously from spawned `Task`s, delegate callbacks, publishers, etc.
+  the body returns until exactly the expected number of confirmations is received or a timeout
+  elapses. Unlike `confirmation()`, which completes as soon as the body exits, this allows
+  confirmations to arrive asynchronously from spawned `Task`s, delegate callbacks, publishers,
+  etc. Each confirmation beyond the expected count records an issue, and an expected count of
+  `0` checks that no confirmation arrives before the timeout.
 
 ## Requirements
 

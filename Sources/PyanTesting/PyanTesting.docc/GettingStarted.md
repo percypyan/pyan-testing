@@ -46,8 +46,8 @@ confirmation must happen *before* the body finishes — spawning a `Task` inside
 returning won't work, because `confirmation` completes immediately when the body exits.
 
 ``confirmationWithTimeout(expectedCount:timeout:body:sourceLocation:)-89i82`` removes this limitation. It continues
-waiting after the body returns until either all expected confirmations are received or the
-timeout elapses. This makes it safe to set up asynchronous observers in the body, return
+waiting after the body returns until either exactly `expectedCount` confirmations are received
+or the timeout elapses. This makes it safe to set up asynchronous observers in the body, return
 immediately, and let confirmations arrive later — from a `Task`, a delegate callback, a
 Combine publisher, etc.
 
@@ -74,6 +74,21 @@ You can also expect multiple confirmations:
     await confirmationWithTimeout(expectedCount: 3, timeout: .seconds(2)) { confirm in
         notificationCenter.observe(.itemAdded) { _ in confirm() }
         await store.addItems(["a", "b", "c"])
+    }
+}
+```
+
+The count is exact: the call returns as soon as it reaches `expectedCount`, and each
+confirmation beyond it records a test issue, even one that arrives after the call returned.
+
+To check that an event doesn't occur, pass an `expectedCount` of `0`. The call then waits for
+the whole timeout and passes if no confirmation arrives:
+
+```swift
+@Test func emptyBatchSendsNoNotification() async {
+    await confirmationWithTimeout(expectedCount: 0, timeout: .milliseconds(50)) { confirm in
+        notificationCenter.observe(.itemAdded) { _ in confirm() }
+        await store.addItems([])
     }
 }
 ```

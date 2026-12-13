@@ -39,8 +39,10 @@ confirmation must happen *before* the body finishes. If the event is delivered a
 (e.g. from a `Task`, a delegate callback, or a publisher), there is no way to wait for it.
 
 ``confirmationWithTimeout(expectedCount:timeout:body:sourceLocation:)-89i82`` solves this by continuing to wait
-after the body returns, until either all expected confirmations are received or the timeout
-elapses. If the timeout is reached first, a test issue is recorded automatically.
+after the body returns, until either exactly `expectedCount` confirmations are received or the
+timeout elapses. If the timeout is reached first, or a confirmation arrives beyond that count, a
+test issue is recorded automatically. With an `expectedCount` of `0`, it waits for the whole
+timeout and passes if no confirmation arrives.
 
 ```swift
 await confirmationWithTimeout(timeout: .seconds(1)) { confirm in

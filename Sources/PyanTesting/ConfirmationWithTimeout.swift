@@ -36,18 +36,23 @@ internal enum ConfirmationWithTimeoutError: LocalizedError {
 	}
 }
 
-/// Confirms that an event occurs a given number of times before a timeout elapses.
+/// Confirms that an event occurs exactly a given number of times before a timeout elapses.
 ///
 /// Unlike Swift Testing's `confirmation()`, which returns as soon as the body closure
 /// returns (meaning confirmations must happen *before* the body finishes),
-/// `confirmationWithTimeout` keeps waiting after the body returns until either all
-/// expected confirmations have been received or the timeout elapses. This makes it
+/// `confirmationWithTimeout` keeps waiting after the body returns until either exactly
+/// `expectedCount` confirmations have been received or the timeout elapses. This makes it
 /// possible to set up observers in the body, return immediately, and let confirmations
 /// arrive asynchronously — for example from a `Task`, a delegate callback, or a
 /// Combine publisher.
 ///
-/// If the expected number of confirmations hasn't been reached before the timeout
-/// expires, a test issue is recorded automatically.
+/// The call returns as soon as the count reaches `expectedCount`. If the count hasn't
+/// been reached before the timeout expires, a test issue is recorded automatically.
+/// Each confirmation beyond `expectedCount` also records a test issue, even one that
+/// arrives after the call returned.
+///
+/// With an `expectedCount` of `0`, the call waits for the whole timeout and passes if
+/// no confirmation arrives.
 ///
 /// ```swift
 /// await confirmationWithTimeout(timeout: .seconds(1)) { confirm in
@@ -61,15 +66,17 @@ internal enum ConfirmationWithTimeoutError: LocalizedError {
 /// ```
 ///
 /// - Parameters:
-///   - expectedCount: The number of times the confirmation closure must be called
-///     for the test to pass. Defaults to `1`.
+///   - expectedCount: The exact number of times the confirmation closure must be
+///     called for the test to pass. Pass `0` to check that the event doesn't occur
+///     before the timeout elapses. Defaults to `1`.
 ///   - timeout: The maximum duration to wait for all confirmations before
-///     recording a test failure. Defaults to `10` milliseconds.
+///     recording a test failure. With an `expectedCount` of `0`, the call always
+///     waits this long. Defaults to `10` milliseconds.
 ///   - body: A closure that receives a `confirm` callback. Call `confirm()` each
 ///     time the expected event occurs. The body may return before all confirmations
 ///     are received. The closure may throw.
-///   - sourceLocation: The source location a timeout issue is attributed to.
-///     Defaults to the call site.
+///   - sourceLocation: The source location a timeout or extra confirmation issue is
+///     attributed to. Defaults to the call site.
 ///
 /// - Throws: An error thrown by `body` before all confirmations are received and
 ///   before the timeout elapses.
@@ -80,7 +87,12 @@ public func confirmationWithTimeout(
 	sourceLocation: SourceLocation = #_sourceLocation
 ) async throws {
 	do {
-		try await _confirmationWithTimeout(expectedCount: expectedCount, timeout: timeout, body: body)
+		try await _confirmationWithTimeout(
+			expectedCount: expectedCount,
+			timeout: timeout,
+			body: body,
+			sourceLocation: sourceLocation
+		)
 	} catch {
 		if let error = error as? ConfirmationWithTimeoutError {
 			Issue.record("\(error.localizedDescription)", sourceLocation: sourceLocation)
@@ -98,7 +110,12 @@ public func confirmationWithTimeout(
 	sourceLocation: SourceLocation = #_sourceLocation
 ) async {
 	do {
-		try await _confirmationWithTimeout(expectedCount: expectedCount, timeout: timeout, body: body)
+		try await _confirmationWithTimeout(
+			expectedCount: expectedCount,
+			timeout: timeout,
+			body: body,
+			sourceLocation: sourceLocation
+		)
 	} catch {
 		if let error = error as? ConfirmationWithTimeoutError {
 			Issue.record("\(error.localizedDescription)", sourceLocation: sourceLocation)
@@ -110,65 +127,69 @@ public func confirmationWithTimeout(
 	}
 }
 
+/// The progress of one `confirmationWithTimeout` call.
+private struct ConfirmationState {
+	var count = 0
+	/// Taken out by whichever event decides the outcome, so the call resumes exactly once.
+	var continuation: CheckedContinuation<Void, any Error>?
+}
+
 internal func _confirmationWithTimeout(
 	expectedCount: Int,
 	timeout: Duration,
 	body: @Sendable @escaping (@Sendable @escaping () -> Void) async throws -> Void,
 	sourceLocation: SourceLocation = #_sourceLocation
 ) async throws {
-	let confirmationCount = Mutex<Int>(0)
-	let isContinued = Mutex<Bool>(false)
+	let state = Mutex(ConfirmationState())
 
-	// Continue either when all confirmation has occurred, or when cancellation has been published.
+	// The body runs in an unstructured task so the call can return before the body does.
 	try await withCheckedThrowingContinuation { continuation in
-		Task { @Sendable in
+		state.withLock { $0.continuation = continuation }
+
+		let confirm: @Sendable () -> Void = {
+			let (count, completion) = state.withLock { state in
+				state.count += 1
+				return (state.count, state.count == expectedCount ? state.continuation.take() : nil)
+			}
+			if count > expectedCount {
+				Issue.record(
+					"\(ConfirmationWithTimeoutError.unexpectedConfirmationAfterCompletion.localizedDescription)",
+					sourceLocation: sourceLocation
+				)
+			}
+			completion?.resume()
+		}
+
+		Task {
 			do {
 				try await withThrowingTaskGroup { group in
-					group.addTask { @Sendable in
-						try await body {
-							confirmationCount.withLock { confirmationCount in
-								confirmationCount += 1
-								if confirmationCount == expectedCount {
-									isContinued.withLock { isContinued in
-										if !isContinued {
-											continuation.resume()
-											isContinued = true
-										}
-									}
-								}
-							}
-						}
-						try Task.checkCancellation()
+					group.addTask {
+						try await body(confirm)
 					}
-					group.addTask { @Sendable in
+					group.addTask {
 						try await Task.sleep(for: timeout)
-						isContinued.withLock { isContinued in
-							if !isContinued {
-								continuation.resume(throwing: ConfirmationWithTimeoutError.timeout(
-									maxDuration: timeout,
-									expectedCount: expectedCount,
-									count: confirmationCount.withLock { $0 }
-								))
-								isContinued = true
-							}
+						let (count, pending) = state.withLock { ($0.count, $0.continuation.take()) }
+						if count < expectedCount {
+							pending?.resume(throwing: ConfirmationWithTimeoutError.timeout(
+								maxDuration: timeout,
+								expectedCount: expectedCount,
+								count: count
+							))
+						} else {
+							pending?.resume()
 						}
 					}
 
-					// Rethrow body or if cancelled
-					try await group.next() // First task to complete, might be body that did not wait for confirmation.
-					if isContinued.withLock({ $0 == true }) {
+					// The body may return before the outcome is decided: the timeout then decides it.
+					try await group.next()
+					if state.withLock({ $0.continuation == nil }) {
 						group.cancelAll()
 					} else {
-						try await group.next() // Wait for timeout (only throw if cancelled)
+						try await group.next()
 					}
 				}
 			} catch {
-				isContinued.withLock { isContinued in
-					if !isContinued {
-						continuation.resume(throwing: error)
-						isContinued = true
-					}
-				}
+				state.withLock { $0.continuation.take() }?.resume(throwing: error)
 			}
 		}
 	}

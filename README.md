@@ -23,11 +23,12 @@ Testing utilities and environment-driven mock configuration.
 
 ### Platform
 
-- iOS 16.0+
-- macOS 13.0+
-- tvOS 16.0+
-- watchOS 9.0+
-- visionOS 1.0+
+- iOS 18.0+
+- macOS 15.0+
+- macCatalyst 18.0+
+- tvOS 18.0+
+- watchOS 11.0+
+- visionOS 2.0+
 
 ### Toolchain
 
@@ -41,7 +42,7 @@ Add PyanTesting to your `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/percypyan/pyan-testing.git", .upToNextMajor("0.1.0"))
+    .package(url: "https://github.com/percypyan/pyan-testing.git", .upToNextMinor(from: "0.1.3"))
 ]
 ```
 
@@ -83,6 +84,10 @@ final class MockSomeService: SomeService, UITestsMock {
 
     let fetchResult: AsyncThrowableMethodResult<String>
 
+    init(fetchResult: AsyncThrowableMethodResult<String>) {
+        self.fetchResult = fetchResult
+    }
+
     static func fromEnvironment() -> Self {
         let config = environmentConfig()
         let fetchResult = config.asyncThrowableMethod(identifier: "fetch") { c in
@@ -114,12 +119,6 @@ app.launch()
 ## Documentation
 
 For detailed usage and examples, see the [Getting Started](Sources/PyanTesting/PyanTesting.docc/GettingStarted.md) guide.
-
-## AI disclaimer
-
-The code of this package is **entirely human-written**.
-However, AI has been used to _generate unit tests suites and documentation_. Every generated bit of code or
-documentation has been **reviewed and approved by a human developer**.
 
 ## License
 

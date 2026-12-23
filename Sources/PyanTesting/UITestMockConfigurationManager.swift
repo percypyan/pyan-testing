@@ -5,6 +5,8 @@
 //  Created by Perceval Archimbaud on 03/12/2025.
 //
 
+#if canImport(XCUIAutomation)
+
 import XCTest
 import PyanMocking
 
@@ -47,3 +49,5 @@ public extension XCUIApplication {
         )
     }
 }
+
+#endif

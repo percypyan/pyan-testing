@@ -49,7 +49,8 @@ internal enum ConfirmationWithTimeoutError: LocalizedError {
 /// The call returns as soon as the count reaches `expectedCount`. If the count hasn't
 /// been reached before the timeout expires, a test issue is recorded automatically.
 /// Each confirmation beyond `expectedCount` also records a test issue, even one that
-/// arrives after the call returned.
+/// arrives after the call returned. `withKnownIssue` doesn't match that issue when `confirm`
+/// is called outside the test's task, for example from a `DispatchQueue`.
 ///
 /// With an `expectedCount` of `0`, the call waits for the whole timeout and passes if
 /// no confirmation arrives.
@@ -71,7 +72,7 @@ internal enum ConfirmationWithTimeoutError: LocalizedError {
 ///     before the timeout elapses. Defaults to `1`.
 ///   - timeout: The maximum duration to wait for all confirmations before
 ///     recording a test failure. With an `expectedCount` of `0`, the call always
-///     waits this long. Defaults to `10` milliseconds.
+///     waits this long. Defaults to `50` milliseconds: pass a longer one for a slower event.
 ///   - body: A closure that receives a `confirm` callback. Call `confirm()` each
 ///     time the expected event occurs. The body may return before all confirmations
 ///     are received. The closure may throw.
@@ -82,7 +83,7 @@ internal enum ConfirmationWithTimeoutError: LocalizedError {
 ///   before the timeout elapses.
 public func confirmationWithTimeout(
 	expectedCount: Int = 1,
-	timeout: Duration = .milliseconds(10),
+	timeout: Duration = .milliseconds(50),
 	body: @Sendable @escaping (@Sendable @escaping () -> Void) async throws -> Void,
 	sourceLocation: SourceLocation = #_sourceLocation
 ) async throws {
@@ -105,7 +106,7 @@ public func confirmationWithTimeout(
 /// Non-throwing variant of ``confirmationWithTimeout(expectedCount:timeout:body:sourceLocation:)-89i82``.
 public func confirmationWithTimeout(
 	expectedCount: Int = 1,
-	timeout: Duration = .milliseconds(10),
+	timeout: Duration = .milliseconds(50),
 	body: @Sendable @escaping (@Sendable @escaping () -> Void) async -> Void,
 	sourceLocation: SourceLocation = #_sourceLocation
 ) async {

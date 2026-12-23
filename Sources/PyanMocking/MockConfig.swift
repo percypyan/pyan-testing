@@ -14,7 +14,7 @@ import Foundation
 ///
 /// Keys support dot-notation scoping so that each method in a mock can have its
 /// own namespace (e.g. `"fetch.duration"`, `"fetch.isFailing"`).
-public struct MockConfig {
+public struct MockConfig: Sendable {
     private let config: [String: String]
     private let prefix: String
 

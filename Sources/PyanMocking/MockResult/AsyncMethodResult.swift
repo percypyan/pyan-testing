@@ -32,7 +32,7 @@ public struct AsyncMethodResult<ReturnType> {
     }
 }
 
-extension AsyncMethodResult: @unchecked Sendable where ReturnType: Sendable {}
+extension AsyncMethodResult: Sendable where ReturnType: Sendable {}
 
 public extension AsyncMethodResult where ReturnType: Sendable {
 	/// Callback-based variant of ``simulate()``.

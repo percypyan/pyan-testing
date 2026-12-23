@@ -25,7 +25,7 @@ public enum ThrowableMethodResult<ReturnType> {
     }
 }
 
-extension ThrowableMethodResult: @unchecked Sendable where ReturnType: Sendable {}
+extension ThrowableMethodResult: Sendable where ReturnType: Sendable {}
 
 public extension ThrowableMethodResult where ReturnType == Void {
     /// Convenience for a `Void` success result.

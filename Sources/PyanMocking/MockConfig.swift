@@ -1,6 +1,6 @@
 //
 //  MockConfig.swift
-//  PyanTesting
+//  PyanMocking
 //
 //  Created by Perceval Archimbaud on 05/08/2025.
 //

@@ -69,3 +69,4 @@ await confirmationWithTimeout(timeout: .seconds(1)) { confirm in
 ### Configuring from UI Tests
 
 - ``UITestsMockConfigurationManager``
+- ``MockEnvironment``

@@ -1,11 +1,9 @@
 //
 //  UITestsMock.swift
-//  PyanTesting
+//  PyanMocking
 //
 //  Created by Perceval Archimbaud on 03/12/2025.
 //
-
-#if DEBUG
 
 import Foundation
 
@@ -29,5 +27,3 @@ public extension UITestsMock {
 	/// Returns a ``MockConfig`` parsed from the environment variable associated with ``id``.
     static func environmentConfig() -> MockConfig { MockConfig(for: id) }
 }
-
-#endif

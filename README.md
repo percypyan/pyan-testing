@@ -11,6 +11,7 @@ Testing utilities and environment-driven mock configuration.
 - Dot-notation scoping for per-method configuration
 - Simulated latency support on async operations
 - Mock result types for async, throwing, and API-call methods
+- `MockEnvironment` to configure an app launched without `XCUIApplication`, on Linux and Windows too
 
 ### Testing Utilities
 
@@ -31,6 +32,7 @@ Testing utilities and environment-driven mock configuration.
 - tvOS 18.0+
 - watchOS 11.0+
 - visionOS 2.0+
+- Linux and Windows, without the `XCUIApplication` helpers
 
 ### Toolchain
 
@@ -44,7 +46,7 @@ Add PyanTesting to your `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/percypyan/pyan-testing.git", .upToNextMinor(from: "0.2.0"))
+    .package(url: "https://github.com/percypyan/pyan-testing.git", .upToNextMinor(from: "0.3.0"))
 ]
 ```
 
@@ -118,12 +120,28 @@ app.configure(MockIdentifier.someService)
 app.launch()
 ```
 
+Without `XCUIApplication`, pass the configuration to the process you launch:
+
+```swift
+var environment = MockEnvironment()
+environment.set("fetch.isFailing", value: true, for: MockIdentifier.someService)
+
+let process = Process()
+process.executableURL = appURL
+process.environment = environment.variables
+try process.run()
+```
+
+> [!IMPORTANT]
+> Link `PyanMocking` to your app target, which reads the configuration, and `PyanTesting` to your
+> test targets only. Wrap your own mocks in `#if DEBUG`, so that a release never uses them.
+
 ## Documentation
 
 For detailed usage and examples, see the [Getting Started](Sources/PyanTesting/PyanTesting.docc/GettingStarted.md) guide.
 
 ## License
 
-The repository use an MIT licence.
+This repository uses the MIT license.
 
 See [LICENSE](LICENSE.md) file for details.

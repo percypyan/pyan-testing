@@ -5,8 +5,6 @@
 //  Created by Perceval Archimbaud on 17/03/2026.
 //
 
-#if DEBUG
-
 import Foundation
 
 /// Wraps a throwing async method result with an optional simulated delay.
@@ -34,7 +32,7 @@ public struct AsyncThrowableMethodResult<ReturnType> {
     }
 }
 
-extension AsyncThrowableMethodResult: @unchecked Sendable where ReturnType: Sendable {}
+extension AsyncThrowableMethodResult: Sendable where ReturnType: Sendable {}
 
 public extension AsyncThrowableMethodResult where ReturnType: Sendable {
 	/// Callback-based variant of ``simulate()``.
@@ -70,5 +68,3 @@ public extension AsyncThrowableMethodResult where ReturnType == Void {
         return .success((), duration: duration)
     }
 }
-
-#endif

@@ -7,6 +7,9 @@ How to set up environment-driven mocks with PyanMocking.
 PyanMocking provides environment-driven mock configuration that bridges your UI test target
 and your app target through environment variables.
 
+> Important: Link PyanMocking to your app target, which reads the configuration. Wrap your own mocks
+> in `#if DEBUG`, so that a release never uses them.
+
 ## Define Mock Identifiers
 
 Create a `String`-backed enum conforming to ``UITestsMockIdentifier``.

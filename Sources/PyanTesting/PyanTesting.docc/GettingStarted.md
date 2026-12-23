@@ -30,6 +30,21 @@ func testSomeScreen() {
 }
 ```
 
+### Launch the App without XCUIApplication
+
+`XCUIApplication` only exists on Apple platforms. Elsewhere, such as on Linux and Windows, build
+the environment with ``MockEnvironment`` and pass it to the process you launch:
+
+```swift
+var environment = MockEnvironment()
+environment.set("fetch.isFailing", value: true, for: MockIdentifier.someService)
+
+let process = Process()
+process.executableURL = appURL
+process.environment = environment.variables
+try process.run()
+```
+
 ### Key Scoping
 
 Keys use dot-notation to scope values to a specific method. For example,

@@ -1,11 +1,9 @@
 //
 //  MockConfig.swift
-//  PyanTesting
+//  PyanMocking
 //
 //  Created by Perceval Archimbaud on 05/08/2025.
 //
-
-#if DEBUG
 
 import Foundation
 
@@ -16,7 +14,7 @@ import Foundation
 ///
 /// Keys support dot-notation scoping so that each method in a mock can have its
 /// own namespace (e.g. `"fetch.duration"`, `"fetch.isFailing"`).
-public struct MockConfig {
+public struct MockConfig: Sendable {
     private let config: [String: String]
     private let prefix: String
 
@@ -24,19 +22,7 @@ public struct MockConfig {
 		for id: UITestsMockIdentifier,
 		in environment: [String: String] = ProcessInfo.processInfo.environment
 	) {
-        var config: [String: String] = [:]
-        let items = (environment[id.environmentKey] ?? "").split(separator: ";")
-        for item in items {
-            let parts = item.split(separator: "=")
-            guard
-                parts.count >= 1 && parts.count <= 2,
-                let key = parts.first
-            else { continue }
-            let value = parts.count == 2 ? parts.last! : "true"
-            config[String(key)] = String(value)
-        }
-
-        self.config = config
+        self.config = MockConfigCoding.decode(environment[id.environmentKey] ?? "")
         self.prefix = ""
     }
 
@@ -174,5 +160,3 @@ public extension MockConfig {
         return valueParser(callConfig)
     }
 }
-
-#endif

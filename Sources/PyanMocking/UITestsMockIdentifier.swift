@@ -1,6 +1,6 @@
 //
 //  UITestsMockIdentifier.swift
-//  PyanTesting
+//  PyanMocking
 //
 //  Created by Perceval Archimbaud on 03/12/2025.
 //

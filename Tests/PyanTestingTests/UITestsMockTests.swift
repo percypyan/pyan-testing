@@ -16,7 +16,7 @@ struct UITestsMockTests {
         case testService
     }
 
-    final class TestMock: UITestsMock, @unchecked Sendable {
+    final class TestMock: UITestsMock {
         static let id: TestMockID = .testService
         let value: String
 

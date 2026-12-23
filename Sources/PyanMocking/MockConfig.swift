@@ -22,19 +22,7 @@ public struct MockConfig {
 		for id: UITestsMockIdentifier,
 		in environment: [String: String] = ProcessInfo.processInfo.environment
 	) {
-        var config: [String: String] = [:]
-        let items = (environment[id.environmentKey] ?? "").split(separator: ";")
-        for item in items {
-            let parts = item.split(separator: "=")
-            guard
-                parts.count >= 1 && parts.count <= 2,
-                let key = parts.first
-            else { continue }
-            let value = parts.count == 2 ? parts.last! : "true"
-            config[String(key)] = String(value)
-        }
-
-        self.config = config
+        self.config = MockConfigCoding.decode(environment[id.environmentKey] ?? "")
         self.prefix = ""
     }
 

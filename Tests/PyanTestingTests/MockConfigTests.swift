@@ -54,12 +54,31 @@ struct MockConfigTests {
         #expect(config.string(for: "anything") == nil)
     }
 
-    @Test("Ignores malformed items with too many equals signs")
-    func ignoresMalformedItems() {
-        let config = makeConfig(value: "good=1;bad=2=3;ok=4")
-        #expect(config.string(for: "good") == "1")
-        #expect(config.string(for: "bad") == nil)
-        #expect(config.string(for: "ok") == "4")
+    @Test("Only the first equals sign separates the key from the value")
+    func valueKeepsItsEqualsSigns() {
+        let config = makeConfig(value: "url=https://example.com/?q=1;next=2")
+        #expect(config.string(for: "url") == "https://example.com/?q=1")
+        #expect(config.string(for: "next") == "2")
+    }
+
+    @Test("Backslash escapes a separator or another backslash, and is literal elsewhere", arguments: [
+        (#"\;a\;\;b"#, ";a;;b"),
+        (#"C:\Users\me"#, #"C:\Users\me"#),
+        (#"C:\\"#, #"C:\"#),
+        (#"a\\\;b"#, #"a\;b"#),
+        ("a%3Bb", "a%3Bb")
+    ])
+    func backslashEscapesSeparators(written: String, expected: String) {
+        let config = makeConfig(value: "text=\(written);next=2")
+        #expect(config.string(for: "text") == expected)
+        #expect(config.string(for: "next") == "2")
+    }
+
+    @Test("Item without a key is ignored")
+    func itemWithoutKeyIsIgnored() {
+        let config = makeConfig(value: "=orphan;next=2")
+        #expect(config.string(for: "") == nil)
+        #expect(config.string(for: "next") == "2")
     }
 
     // MARK: - bool(for:)

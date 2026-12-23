@@ -5,8 +5,6 @@
 //  Created by Perceval Archimbaud on 05/08/2025.
 //
 
-#if DEBUG
-
 import Foundation
 
 /// A parsed key-value configuration read from the process environment.
@@ -174,5 +172,3 @@ public extension MockConfig {
         return valueParser(callConfig)
     }
 }
-
-#endif

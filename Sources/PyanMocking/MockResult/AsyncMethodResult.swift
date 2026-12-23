@@ -5,8 +5,6 @@
 //  Created by Perceval Archimbaud on 17/03/2026.
 //
 
-#if DEBUG
-
 import Foundation
 
 /// Wraps a non-throwing async method result with an optional simulated delay.
@@ -55,5 +53,3 @@ public extension AsyncMethodResult where ReturnType == Void {
         self.duration = duration ?? 0
     }
 }
-
-#endif

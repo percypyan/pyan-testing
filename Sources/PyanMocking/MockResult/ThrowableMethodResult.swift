@@ -5,8 +5,6 @@
 //  Created by Perceval Archimbaud on 17/03/2026.
 //
 
-#if DEBUG
-
 import Foundation
 
 /// Wraps a synchronous throwing method result.
@@ -35,5 +33,3 @@ public extension ThrowableMethodResult where ReturnType == Void {
         return .success(())
     }
 }
-
-#endif

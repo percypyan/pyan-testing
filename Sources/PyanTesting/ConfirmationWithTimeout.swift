@@ -135,13 +135,22 @@ private struct ConfirmationState {
 	var continuation: CheckedContinuation<Void, any Error>?
 }
 
+/// Lets several closures share the state: Swift 6.2 refuses it for a `Mutex` held in a local variable.
+private final class SharedConfirmationState: Sendable {
+	private let state = Mutex(ConfirmationState())
+
+	func withLock<Result: Sendable>(_ body: (inout ConfirmationState) -> Result) -> Result {
+		state.withLock { body(&$0) }
+	}
+}
+
 internal func _confirmationWithTimeout(
 	expectedCount: Int,
 	timeout: Duration,
 	body: @Sendable @escaping (@Sendable @escaping () -> Void) async throws -> Void,
 	sourceLocation: SourceLocation = #_sourceLocation
 ) async throws {
-	let state = Mutex(ConfirmationState())
+	let state = SharedConfirmationState()
 
 	// The body runs in an unstructured task so the call can return before the body does.
 	try await withCheckedThrowingContinuation { continuation in

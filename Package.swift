@@ -4,7 +4,7 @@
 import PackageDescription
 
 let package = Package(
-	name: "PyanTesting",
+	name: "pyan-testing",
 	platforms: [
 		.iOS(.v18),
 		.macOS(.v15),

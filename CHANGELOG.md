@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- The package is named `pyan-testing`, like its repository, so its Xcode scheme is
+  `pyan-testing-Package`. Products and modules keep their names.
+
 ## 0.3.0
 
 Release candidate for 1.0.

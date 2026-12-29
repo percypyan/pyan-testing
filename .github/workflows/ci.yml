@@ -33,7 +33,7 @@ permissions:
   contents: read
 
 env:
-  SCHEME: PyanTesting-Package
+  SCHEME: pyan-testing-Package
 
 jobs:
   macos:

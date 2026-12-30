@@ -6,7 +6,6 @@
 
 - The package is named `pyan-testing`, like its repository, so its Xcode scheme is
   `pyan-testing-Package`. Products and modules keep their names.
-- This repository starts at 0.3.1: earlier versions are no longer available from it.
 
 ## 0.3.0
 

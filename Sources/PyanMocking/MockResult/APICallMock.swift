@@ -1,0 +1,11 @@
+//
+//  APICallMock.swift
+//  PyanMocking
+//
+//  Created by Perceval Archimbaud on 12/11/2025.
+//
+
+import Foundation
+
+/// Wraps an API call result (success or failure) with an optional simulated network delay.
+public typealias APICallMock<ResponseData> = AsyncThrowableMethodResult<ResponseData>

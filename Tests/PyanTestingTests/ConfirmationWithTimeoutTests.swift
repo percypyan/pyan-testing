@@ -34,29 +34,29 @@ struct ConfirmationWithTimeoutTests {
     @Test("Async confirmation completes")
     func asyncConfirmationCompletes() async throws {
 		await confirmationWithTimeout(timeout: .seconds(1)) { confirm in
-			_ = await Task(priority: .background) { confirm() }.result
+			_ = await Task { confirm() }.result
         }
     }
 
 	@Test("Sequence of async confirmation completes")
 	func sequenceOfConfirmationCompletes() async throws {
 		await confirmationWithTimeout(timeout: .seconds(1)) { confirm in
-			_ = await Task(priority: .background) { confirm() }.result
+			_ = await Task { confirm() }.result
 		}
 		await confirmationWithTimeout(timeout: .seconds(1)) { confirm in
-			_ = await Task(priority: .background) { confirm() }.result
+			_ = await Task { confirm() }.result
 		}
 		await confirmationWithTimeout(timeout: .seconds(1)) { confirm in
-			_ = await Task(priority: .background) { confirm() }.result
+			_ = await Task { confirm() }.result
 		}
 	}
 
     @Test("Deferred multiple async confirmations complete")
     func deferredMultipleAsyncConfirmationsComplete() async throws {
         await confirmationWithTimeout(expectedCount: 3, timeout: .seconds(1)) { confirm in
-			Task(priority: .background) { confirm() }
-			Task(priority: .background) { confirm() }
-			Task(priority: .background) { confirm() }
+			Task { confirm() }
+			Task { confirm() }
+			Task { confirm() }
         }
     }
 
